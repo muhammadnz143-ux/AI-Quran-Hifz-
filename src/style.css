@@ -4,3 +4,5 @@
 #read .qul-page .qul-line{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;min-height:1.95em;gap:0;direction:rtl}#read .qul-page .qul-line.centered{justify-content:center;gap:.18em}#read .qul-page .word{flex-shrink:0;padding:0}#read .qul-page .qul-heading{font-family:'Noto Naskh Arabic',serif;justify-content:center;background:#e9e0c8;color:#514a35}#read .qul-page .verse-marker{color:inherit!important;background:none!important;border:0!important}
 
 #read .qul-page .qul-line{min-height:1.7em;line-height:1.7;gap:.06em}#read .qul-page .qul-heading{font-family:inherit}#read .qul-page{padding-block:8px}#read .qul-page .word.error,#read .qul-page .word.cursor.error{color:#c3192d}
+
+.qul-file-slots{display:grid;gap:12px}.qul-file-slots label{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;min-width:0}.qul-file-slots small,.qul-file-slots label span{font-weight:400;overflow-wrap:anywhere}.qul-file-slots input{max-width:100%;width:100%;box-sizing:border-box}#qulSetup{scroll-margin-top:80px}#qulSetup #installQul{width:100%}#qulSelectionCount{font-weight:600}

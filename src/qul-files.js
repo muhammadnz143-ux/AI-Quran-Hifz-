@@ -14,3 +14,10 @@ export function classifyQulFiles(files) {
     throw Error('Select all three files: Taj layout, IndoPak word database and font.');
   return [result.layout, result.script, result.font];
 }
+
+// Each picker has an independent FileList; choosing a new font never removes the layout or script.
+export function getQulSelection(pickers) {
+ const files = pickers.map(picker => picker?.[0] || null);
+ const count = files.filter(Boolean).length;
+ return {files, count, ready: files.length === 3 && count === 3};
+}

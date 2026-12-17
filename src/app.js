@@ -1,5 +1,5 @@
 import {installQul,qulPage,qulInstalled,qulPageForWord,INDO_PAGES} from './qul.js';
-import {classifyQulFiles} from './qul-files.js';
+import {getQulSelection} from './qul-files.js';
 import './style.css';import {keyOf,verseKey,compare,normalize,portionOf,rangeOf,reduceChecker,localDay,csvCell} from './core.js';
 const $=id=>document.getElementById(id), STORAGE='ai-quran-hifz-v1', CACHE='ai-hifz-quran-v2';
 const safe=(s)=>String(s??'');function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=safe(text);if(cls)n.className=cls;return n}
@@ -48,6 +48,27 @@ overview();renderLive();nav('read');(async()=>{imported=await cacheGet('imported
 
 function renderQul(){words.clear();const root=$('verses');root.classList.add('qul-page');root.style.fontFamily=qul.family;const expected=new Map(passage.flatMap(v=>v.words.map(w=>[v.key+':'+w.position,w.text])));const used=new Set();const frag=document.createDocumentFragment();for(const l of qul.lines){const line=el('div',null,'qul-line');if(l.is_centered)line.classList.add('centered');if(l.line_type==='surah_name'){line.classList.add('qul-heading');line.textContent='سورة '+String(l.surah_number).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}else if(l.line_type==='basmallah'){line.classList.add('qul-heading');line.textContent='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'}else for(const w of l.words){const n=el('span',w.glyph,'word');if(!w.marker&&expected.has(w.key)){if(used.has(w.key))throw Error('Duplicate QUL word reference');used.add(w.key);n.dataset.key=w.key;if(w.key.endsWith(':1'))n.id='ayah-'+w.key.split(':').slice(0,2).join(':');n.title=expected.get(w.key);n.setAttribute('aria-label',n.title);n.onclick=()=>{if($('hideText').checked)n.classList.toggle('seen');if(active)setCursor(w.key,false)};words.set(w.key,n)}else{n.classList.add('verse-marker')}line.append(n,' ')}frag.append(line)}if(used.size!==expected.size)throw Error('QUL word references do not match this page; check the edition');root.replaceChildren(frag);root.classList.toggle('hiddenWords',$('hideText').checked);fitQul()}
 function fitQul(){if(!$('verses').classList.contains('qul-page'))return;for(const line of $('verses').querySelectorAll('.qul-line')){line.style.fontSize='';let size=parseFloat(getComputedStyle(line).fontSize);while(line.scrollWidth>line.clientWidth+1&&size>8){size-=.5;line.style.fontSize=size+'px'}}}window.addEventListener('resize',fitQul);
-async function installSelectedQul(fs){if(active||busy)return;busy=true;lockControls(true);for(const id of ['installQul','installAllQul','qulAll'])$(id).disabled=true;const report=s=>{status(s);$('qulSetupStatus').textContent=s};report('Verifying and installing QUL resources locally…');try{await installQul(...fs);report('Taj IndoPak 16-line Mushaf installed');pageNumber=1;}catch(e){report('QUL installation failed: '+e.message);return}finally{busy=false;lockControls(false);for(const id of ['installQul','installAllQul','qulAll'])$(id).disabled=false}await openPage(pageNumber)}
-$('installQul').onclick=()=>{const fs=['qulLayout','qulScript','qulFonts'].map(id=>$(id).files[0]);if(fs.some(f=>!f)){status('Choose the Taj layout, IndoPak word SQLite and Nastaleeq font first');return}void installSelectedQul(fs)};
-$('installAllQul').onclick=()=>{if(active||busy)return;try{void installSelectedQul(classifyQulFiles([...$('qulAll').files]))}catch(e){$('qulSetupStatus').textContent=e.message}};
+const qulInputs=['qulLayout','qulScript','qulFonts'];
+function refreshQulSelection(){
+ const selection=getQulSelection(qulInputs.map(id=>$(id).files));
+ qulInputs.forEach((id,i)=>{$(id+'Name').textContent=selection.files[i]?'✓ '+selection.files[i].name:'Not selected'});
+ $('qulSelectionCount').textContent=selection.count+' of 3 files selected';
+ $('installQul').disabled=busy||!!active||!selection.ready;
+ return selection;
+}
+for(const id of qulInputs)$(id).addEventListener('change',()=>{$('qulSetupStatus').textContent='';refreshQulSelection()});
+$('showQulSetup').onclick=()=>{if(active||busy)return;$('qulSetup').hidden=false;refreshQulSelection();$('qulSetup').scrollIntoView({block:'start',behavior:'smooth'})};
+async function installSelectedQul(fs){
+ if(active||busy)return;
+ busy=true;++pageToken;++loadToken;lockControls(true);
+ for(const id of [...qulInputs,'installQul'])$(id).disabled=true;
+ const report=s=>{status(s);$('qulSetupStatus').textContent=s};
+ report('Verifying and installing QUL resources locally…');
+ let installed=false;
+ try{await installQul(...fs);installed=true;report('Taj IndoPak 16-line Mushaf installed');pageNumber=1;for(const id of qulInputs)$(id).value=''}
+ catch(e){report('QUL installation failed: '+e.message)}
+ finally{busy=false;lockControls(false);for(const id of qulInputs)$(id).disabled=false;refreshQulSelection()}
+ if(installed)await openPage(pageNumber);
+}
+$('installQul').onclick=()=>{const selection=refreshQulSelection();if(selection.ready)void installSelectedQul(selection.files)};
+refreshQulSelection();
