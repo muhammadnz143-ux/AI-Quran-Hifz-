@@ -13,12 +13,12 @@ showReader=function(){root.hidden=true;prevShowReader();};
 showProgress=function(){root.hidden=true;prevShowProgress();};
 $('progressBtn').onclick=showProgress;$('backReading').onclick=showReader;$('srBack').onclick=showReader;
 let filter=0, request=0, currentPair=null, pairs=null;
-const accountKey=()=>{try{const u=JSON.parse(localStorage.getItem('my-hifz-last-account-v1')||'null');return cloudSession&&u?.uid?u.uid:'guest';}catch{return 'guest';}};
+const accountKey=()=>{try{const u=JSON.parse(readerStore.getItem('my-hifz-last-account-v1')||'null');return cloudSession&&u?.uid?u.uid:'guest';}catch{return 'guest';}};
 const storageKey=()=> 'my-hifz-smart-v1:'+accountKey();
-function state(){try{const s=JSON.parse(localStorage.getItem(storageKey())||'{}');return {tests:s.tests||{},saved:Array.isArray(s.saved)?s.saved:[]};}catch{return {tests:{},saved:[]};}}
-function store(s){try{localStorage.setItem(storageKey(),JSON.stringify(s));return true;}catch{toast('Smart Revision storage is full or unavailable.');return false;}}
-function cacheRead(k){try{return JSON.parse(localStorage.getItem('my-hifz-smart-cache:'+k)||'null');}catch{return null;}}
-function cacheWrite(k,v){try{localStorage.setItem('my-hifz-smart-cache:'+k,JSON.stringify(v));}catch{}}
+function state(){try{const s=JSON.parse(readerStore.getItem(storageKey())||'{}');return {tests:s.tests||{},saved:Array.isArray(s.saved)?s.saved:[]};}catch{return {tests:{},saved:[]};}}
+function store(s){try{readerStore.setItem(storageKey(),JSON.stringify(s));return true;}catch{toast('Smart Revision storage is full or unavailable.');return false;}}
+function cacheRead(k){try{return JSON.parse(readerStore.getItem('my-hifz-smart-cache:'+k)||'null');}catch{return null;}}
+function cacheWrite(k,v){try{readerStore.setItem('my-hifz-smart-cache:'+k,JSON.stringify(v));}catch{}}
 const pageKey=(j,p)=>[edition,version(j),j,p].join('|');
 const history=m=>Array.isArray(m.smartHistory)?m.smartHistory:[];
 const repeats=m=>1+history(m).filter(x=>x.type==='mistake').length;

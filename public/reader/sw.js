@@ -1,5 +1,5 @@
 'use strict';
-const SHELL='my-hifz-shell-v68', PAGES='my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
+const SHELL='ai-copy-hifz-shell-v1', PAGES='ai-copy-hifz-offline-pages-v1', SDK='ai-copy-hifz-sdk-v1';
 const scope=new URL(self.registration.scope);
 const local=p=>new URL(p,scope).href;
 const shell=['index.html','style.css?v=7','pages.js','app.js?v=39','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
@@ -54,7 +54,7 @@ function respondScan(event,url){
    let fresh=await fetchScan(key,retry?'reload':'default');
    // A retry can also use the exact original scan from the repository if
    // GitHub Pages temporarily serves an error for that file.
-   if(retry&&!isScan(fresh)){
+   if(retry&&!isScan(fresh)&&url.origin===scope.origin){
     const path=url.pathname.slice(scope.pathname.length);
     const raw='https://raw.githubusercontent.com/muhammadnz143-ux/Quran/main/'+path;
     try{const alternative=await fetchScan(raw,'reload');if(isScan(alternative))fresh=alternative;}catch(e){}
@@ -79,6 +79,7 @@ self.addEventListener('fetch',e=>{
   if(u.pathname.startsWith(scope.pathname+'quran/')){respondScan(e,u);return;}
   if(shell.includes(u.href)){e.respondWith(cacheFirst(r,SHELL));return;}
  }
+ if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/muhammadnz143-ux/Quran/main/quran/')){respondScan(e,u);return;}
  if(u.origin==='https://www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')){
   e.respondWith(cacheFirst(r,SDK));
  }
