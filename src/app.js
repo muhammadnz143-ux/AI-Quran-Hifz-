@@ -51,8 +51,9 @@ function fitQul(){if(!$('verses').classList.contains('qul-page'))return;for(cons
 const qulInputs=['qulLayout','qulScript','qulFonts'];
 function refreshQulSelection(){
  const selection=getQulSelection(qulInputs.map(id=>$(id).files));
- qulInputs.forEach((id,i)=>{$(id+'Name').textContent=selection.files[i]?'✓ '+selection.files[i].name:'Not selected'});
+ qulInputs.forEach((id,i)=>{$(id+'Name').textContent=selection.files[i]?(i===1&&selection.error?'⚠ ':'✓ ')+selection.files[i].name:'Not selected'});
  $('qulSelectionCount').textContent=selection.count+' of 3 files selected';
+ if(selection.error)$('qulSetupStatus').textContent=selection.error;
  $('installQul').disabled=busy||!!active||!selection.ready;
  return selection;
 }

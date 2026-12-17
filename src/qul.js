@@ -43,7 +43,8 @@ export async function installQul(layout,script,font){
  try{
   const info=records(l,'SELECT * FROM info')[0];
   if(Number(info?.number_of_pages)!==INDO_PAGES||Number(info?.lines_per_page)!==16||info?.font_name!=='indopak-nastaleeq')throw Error('Choose Taj IndoPak 16-line layout');
-  s=new SQL.Database(await unpack(script,['.db','.sqlite','.sqlite3']));
+  let scriptBytes;try{scriptBytes=await unpack(script,['.db','.sqlite','.sqlite3'])}catch(e){throw Error('Word-by-word Quran file must contain a SQLite database. Select indopak-nastaleeq.db.zip (not JSON ZIP).')}
+  s=new SQL.Database(scriptBytes);
   const lines=records(l,'SELECT * FROM pages ORDER BY page_number,line_number');
   const glyphs=records(s,'SELECT * FROM words').sort((a,b)=>Number(a.word_index??a.id)-Number(b.word_index??b.id));
   const pages=buildIndopak(lines,glyphs);

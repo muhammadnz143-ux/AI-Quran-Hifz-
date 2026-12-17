@@ -19,5 +19,6 @@ export function classifyQulFiles(files) {
 export function getQulSelection(pickers) {
  const files = pickers.map(picker => picker?.[0] || null);
  const count = files.filter(Boolean).length;
- return {files, count, ready: files.length === 3 && count === 3};
+ const scriptIsJson = /\.json(?:\s*\(\d+\))?(?:\.zip)?$/i.test(files[1]?.name || '');
+ return {files, count, ready: files.length === 3 && count === 3 && !scriptIsJson, ...(scriptIsJson ? {error:'The Quran text file is JSON. Choose indopak-nastaleeq.db.zip (SQLite) from the QUL download page.'} : {})};
 }

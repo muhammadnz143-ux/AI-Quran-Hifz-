@@ -17,3 +17,10 @@ test('Android one-at-a-time picker selection keeps each previously chosen resour
  pickers[2]=[font]; assert.deepEqual(getQulSelection(pickers),{files:[layout,script,font],count:3,ready:true});
  pickers[0]=[{name:'taj-indopak-16-lines.db.zip'}]; assert.equal(getQulSelection(pickers).files[1],script); assert.equal(getQulSelection(pickers).files[2],font);
 });
+
+test('reject JSON ZIP with clear SQLite guidance before install',()=>{
+ const json={name:'indopak-nastaleeq.json.zip'};
+ const selection=getQulSelection([[layout],[json],[font]]);
+ assert.equal(selection.count,3);assert.equal(selection.ready,false);assert.match(selection.error,/indopak-nastaleeq\.db\.zip/);
+ assert.equal(getQulSelection([[layout],[script],[font]]).ready,true);
+});
