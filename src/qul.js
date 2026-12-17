@@ -22,7 +22,7 @@ export function buildIndopak(lines,glyphs){
   group.push(item);groups.set(ayah,group);map.set(id,item);
  }
  if(map.size!==83668||groups.size!==6236||groups.get('1:1')?.length!==5||groups.get('114:6')?.length!==4)throw Error('Expected complete IndoPak Nastaleeq script with verse markers (83,668 records)');
- for(const group of groups.values()){if(group.length<2)throw Error('Missing ayah words');group.at(-1).marker=true}
+ for(const group of groups.values()){if(group.length<2||!/[\uE000-\uF8FF]/u.test(group.at(-1).glyph))throw Error('Missing IndoPak ayah marker');group.at(-1).marker=true}
  const pages={},used=new Set();let next=1;
  for(const line of lines){
   const p=Number(line.page_number),n=Number(line.line_number),list=pages[p]??=[];
