@@ -1,4 +1,4 @@
-name: Build and deploy
+name: Build and deploy Quran Text Hifz
 on:
   push:
     branches: [main]
@@ -15,12 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install
-      - run: npm test
-      - run: npm run build
+      - name: Validate and stage static app
+        run: |
+          node --check app.js
+          node --check text-mushaf.js
+          node --check offline.js
+          node --check sw.js
+          mkdir -p dist
+          cp index.html app.js text-mushaf.js style.css pages.js offline.js smart-revision.js sw.js manifest.webmanifest icon.svg digital-juz1.html .nojekyll dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

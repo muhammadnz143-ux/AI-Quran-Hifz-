@@ -1,8 +1,8 @@
 'use strict';
-const SHELL='ai-copy-hifz-shell-v1', PAGES='ai-copy-hifz-offline-pages-v1', SDK='ai-copy-hifz-sdk-v1';
+const SHELL='quran-text-hifz-shell-v1', PAGES='quran-text-my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
 const scope=new URL(self.registration.scope);
 const local=p=>new URL(p,scope).href;
-const shell=['index.html','style.css?v=7','pages.js','app.js?v=39','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
+const shell=['index.html','digital-juz1.html','style.css?v=8','pages.js','app.js?v=1','text-mushaf.js','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
 self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(SHELL)).addAll(shell.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function cacheFirst(request,name){
@@ -54,9 +54,8 @@ function respondScan(event,url){
    let fresh=await fetchScan(key,retry?'reload':'default');
    // A retry can also use the exact original scan from the repository if
    // GitHub Pages temporarily serves an error for that file.
-   if(retry&&!isScan(fresh)&&url.origin===scope.origin){
-    const path=url.pathname.slice(scope.pathname.length);
-    const raw='https://raw.githubusercontent.com/muhammadnz143-ux/Quran/main/'+path;
+   if(retry&&!isScan(fresh)){
+    const raw=key;
     try{const alternative=await fetchScan(raw,'reload');if(isScan(alternative))fresh=alternative;}catch(e){}
    }
    if(isScan(fresh)&&cache)tasks.push(cache.put(key,fresh.clone()).catch(()=>{}));
@@ -72,6 +71,7 @@ function respondScan(event,url){
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET')return;
+ if(u.href.startsWith('https://raw.githubusercontent.com/muhammadnz143-ux/Quran/a862c25a71867e3b65b9b0e21751032ec5566b22/quran/')){respondScan(e,u);return;}
  if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname)){
   if(r.mode==='navigate'&&(u.pathname===scope.pathname||u.pathname===scope.pathname+'index.html')){
    e.respondWith((async()=>{try{const response=await fetch(r);if(response.ok)return response;}catch(e){}return (await caches.open(SHELL)).match(local('index.html'));})());return;
@@ -79,7 +79,6 @@ self.addEventListener('fetch',e=>{
   if(u.pathname.startsWith(scope.pathname+'quran/')){respondScan(e,u);return;}
   if(shell.includes(u.href)){e.respondWith(cacheFirst(r,SHELL));return;}
  }
- if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/muhammadnz143-ux/Quran/main/quran/')){respondScan(e,u);return;}
  if(u.origin==='https://www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')){
   e.respondWith(cacheFirst(r,SDK));
  }

@@ -1,8 +1,8 @@
 'use strict';
 (() => {
  const byId=id=>document.getElementById(id), status=byId('offlineStatus'), download=byId('downloadQuran'), current=byId('downloadJuz');
- const CACHE='ai-copy-hifz-offline-pages-v1';
- const paths=j=>ORIGINAL[j].map(name=>'https://raw.githubusercontent.com/muhammadnz143-ux/Quran/main/quran/'+j+'/'+encodeURIComponent(name));
+ const CACHE='quran-text-my-hifz-offline-pages-v1';
+ const paths=j=>ORIGINAL[j].map(name=>SCAN_SOURCE+j+'/'+encodeURIComponent(name));
  const all=Object.keys(ORIGINAL).flatMap(paths);
  let busy=false,ready=false;
  const refresh=async()=>{

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Hifz – Quran Tracker",
-  "short_name": "My Hifz",
+  "name": "Quran Text Hifz",
+  "short_name": "Text Hifz",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
