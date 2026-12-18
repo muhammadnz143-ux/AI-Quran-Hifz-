@@ -1,8 +1,8 @@
 'use strict';
-const SHELL='quran-text-hifz-shell-v4', PAGES='quran-text-my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
+const SHELL='quran-text-hifz-shell-v5', PAGES='quran-text-my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
 const scope=new URL(self.registration.scope);
 const local=p=>new URL(p,scope).href;
-const shell=['index.html','digital-juz1.html','digital-juz1.html?juz=2','style.css?v=8','pages.js','app.js?v=1','mushaf-assets.js?v=2','text-mushaf.js?v=3','assets/juz1/Juz1_Custom_Layout.json','assets/juz2/Juz2_Custom_Layout.json','assets/juz1/font.ttf','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
+const shell=['index.html','digital-juz1.html','digital-juz1.html?juz=2','digital-juz1.html?juz=3','style.css?v=8','pages.js','app.js?v=1','mushaf-assets.js?v=3','text-mushaf.js?v=4','assets/juz1/Juz1_Custom_Layout.json','assets/juz2/Juz2_Custom_Layout.json','assets/juz3/Juz3_Custom_Layout.json','assets/juz1/font.ttf','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
 self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(SHELL)).addAll(shell.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function cacheFirst(request,name){

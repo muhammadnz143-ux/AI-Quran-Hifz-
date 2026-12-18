@@ -15,7 +15,7 @@ async function matches(url,hash){
  if(!hashes.has(url))hashes.set(url,(async()=>{const r=await fetch(url);if(!r.ok)throw Error('Scan unavailable');const bytes=await r.arrayBuffer();return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')})().catch(e=>{hashes.delete(url);throw e}));
  return await hashes.get(url)===hash;
 }
-function fit(block){for(const line of block.querySelectorAll('.tm-line')){const row=line.firstElementChild,h=line.clientHeight,w=line.clientWidth;row.style.fontSize=h*.73+'px';row.style.width='max-content';const natural=row.scrollWidth,maxH=row.scrollHeight,sy=Math.min(1,(h-3)/Math.max(1,maxH)),sx=Math.min(1,(w-4)/Math.max(1,natural));if(natural<w-4&&!block.classList.contains('tm-first')){row.style.width='100%';row.style.transform='scaleY('+sy+')'}else row.style.transform='scale('+sx+','+sy+')';}}
+function fit(block){for(const line of block.querySelectorAll('.tm-line')){const row=line.firstElementChild;if(!row)continue;const h=line.clientHeight,w=line.clientWidth;row.style.fontSize=h*.73+'px';row.style.width='max-content';const natural=row.scrollWidth,maxH=row.scrollHeight,sy=Math.min(1,(h-3)/Math.max(1,maxH)),sx=Math.min(1,(w-4)/Math.max(1,natural));if(natural<w-4&&!block.classList.contains('tm-first')&&!line.classList.contains('tm-centered')){row.style.width='100%';row.style.transform='scaleY('+sy+')'}else row.style.transform='scale('+sx+','+sy+')';}}
 async function paint(slot,loc,img,active){
  clear(slot);const paintVersion=paintVersions.get(slot);
  const layout=layouts.get(Number(loc.j));if(!enabled||!layout||edition!=='original'||slot.asset.file)return;
@@ -26,7 +26,12 @@ async function paint(slot,loc,img,active){
  const overlay=document.createElement('div');overlay.className='tm-overlay';overlay.setAttribute('aria-label','Juz '+loc.j+' experimental digital text');
  const block=document.createElement('div');block.className='tm-block'+(Number(loc.j)===1&&p.scan<=2?' tm-first':'');const [x0,y0,x1,y1]=p.frame;
  Object.assign(block.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
- for(const [i,words] of p.lines.entries()){const line=document.createElement('div');line.className='tm-line';if(Number(loc.j)===2&&p.scan===1&&i===0){line.style.background='#111';line.style.color='#fff'}const row=document.createElement('div');row.className='tm-row';for(const w of words){const word=document.createElement('span');word.className='tm-word';word.textContent=w.text;word.title=w.basmala?'Basmala':w.key;word.dataset.key=w.key;row.append(word)}line.append(row);block.append(line)}
+ if(p.scanHeaderLine!==undefined)block.style.background='transparent';
+ for(const [i,words] of p.lines.entries()){const line=document.createElement('div');line.className='tm-line';
+ if(i===p.scanHeaderLine){line.classList.add('tm-scan-header');line.style.background='transparent';line.style.border='0';line.setAttribute('role','img');line.setAttribute('aria-label','Original Surah Aal-Imran heading and Bismillah');block.append(line);continue}
+ if(p.scanHeaderLine!==undefined)line.style.background='#fffdf5';
+ if(p.centeredLines?.includes(i))line.classList.add('tm-centered');
+ if((p.openingBand||Number(loc.j)===2&&p.scan===1)&&i===0){line.style.background='#111';line.style.color='#fff'}const row=document.createElement('div');row.className='tm-row';for(const w of words){const word=document.createElement('span');word.className='tm-word';word.textContent=w.text;word.title=w.basmala?'Basmala':w.key;word.dataset.key=w.key;row.append(word)}line.append(row);block.append(line)}
  overlay.append(block);img.after(overlay);overlays.set(slot,overlay);fit(block);resize();
  }catch(e){if(active()&&$('textJuzStatus'))$('textJuzStatus').textContent='Digital text unavailable: '+e.message+'. Original scan shown.'}
 }
