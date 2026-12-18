@@ -19,10 +19,15 @@ jobs:
         run: |
           node --check app.js
           node --check text-mushaf.js
+          node --check mushaf-assets.js
+          echo '51d073b6b0240250cd252cfd98ed246cb9c10107d340ac70f9ac74d3be600ecb  assets/juz1/Juz1_Custom_Layout.json' | sha256sum -c -
+          echo 'a6463e24e36651404e9eff52dae26e18e9ef0718eb620636a66a20026a75c563  assets/juz1/font.ttf' | sha256sum -c -
+          echo '2c8e9aa76e957db8e317612373ad2f7dfd89066cbfff7ec97b466ac28e438ecd  assets/juz1/font.ttf.zip' | sha256sum -c -
           node --check offline.js
           node --check sw.js
           mkdir -p dist
-          cp index.html app.js text-mushaf.js style.css pages.js offline.js smart-revision.js sw.js manifest.webmanifest icon.svg digital-juz1.html .nojekyll dist/
+          cp index.html app.js text-mushaf.js mushaf-assets.js style.css pages.js offline.js smart-revision.js sw.js manifest.webmanifest icon.svg digital-juz1.html .nojekyll dist/
+          cp -r assets dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
