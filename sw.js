@@ -1,5 +1,5 @@
 'use strict';
-const SHELL='quran-text-hifz-shell-v1', PAGES='quran-text-my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
+const SHELL='quran-text-hifz-shell-v2', PAGES='quran-text-my-hifz-offline-pages-v1', SDK='my-hifz-sdk-v1';
 const scope=new URL(self.registration.scope);
 const local=p=>new URL(p,scope).href;
 const shell=['index.html','digital-juz1.html','style.css?v=8','pages.js','app.js?v=1','text-mushaf.js','offline.js','manifest.webmanifest','icon.svg','smart-revision.js?v=3'].map(local);
