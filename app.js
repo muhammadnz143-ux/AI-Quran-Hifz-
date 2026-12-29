@@ -275,9 +275,8 @@ const surahNames=["Al-Fatihah","Al-Baqarah","Aal-E-Imran","An-Nisa","Al-Ma'idah"
 const verseLabel=el('div','mistake-verse-fields');verseLabel.append(el('div','mistake-note-label','Mistaken verse (optional)'));
 const surahSelect=el('select');surahSelect.id='mistakeSurah';surahSelect.setAttribute('aria-label','Select Surah');
 const ayahSelect=el('select');ayahSelect.id='mistakeAyah';ayahSelect.setAttribute('aria-label','Select verse');
-const surahPlaceholder=el('option','','Select Surah');surahPlaceholder.value='';surahSelect.append(surahPlaceholder);
-surahNames.forEach((name,i)=>{const o=el('option','',(i+1)+'. '+name);o.value=String(i+1);surahSelect.append(o)});
-const ayahPlaceholder=el('option','','Select verse');ayahPlaceholder.value='';ayahSelect.append(ayahPlaceholder);
+const juzSurahRanges=[[1,2],[2,2],[2,3],[3,4],[4,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,11],[11,12],[12,14],[15,16],[17,18],[18,20],[21,22],[23,25],[25,27],[27,29],[29,33],[33,36],[36,39],[39,41],[41,45],[46,51],[51,57],[58,66],[67,77],[78,114]];
+function refreshSurahOptions(juzNumber,selected=''){const [first,last]=juzSurahRanges[Math.max(1,Math.min(30,Number(juzNumber)||1))-1];surahSelect.replaceChildren();const placeholder=el('option','','Select Surah');placeholder.value='';surahSelect.append(placeholder);for(let n=first;n<=last;n++){const o=el('option','',n+'. '+surahNames[n-1]);o.value=String(n);surahSelect.append(o)}surahSelect.value=selected&&Number(selected)>=first&&Number(selected)<=last?String(selected):'';refreshAyahOptions('');}
 verseLabel.append(surahSelect,ayahSelect);noteTools.previousElementSibling.before(verseLabel);
 const verseCounts=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 function refreshAyahOptions(selected=''){const n=Number(surahSelect.value);ayahSelect.replaceChildren();const first=el('option','','Select verse');first.value='';ayahSelect.append(first);if(n>=1&&n<=114)for(const a of range(verseCounts[n-1])){const o=el('option','',String(a));o.value=String(a);ayahSelect.append(o)}ayahSelect.value=selected&&Number(selected)<=verseCounts[n-1]?String(selected):'';}
@@ -357,7 +356,7 @@ noteEditor.addEventListener('paste',e=>{e.preventDefault();document.execCommand(
 noteEditor.addEventListener('drop',e=>e.preventDefault());
 function loadMistakeNote(m){
  savedNoteSelection=null;
- const savedRef=normalizeVerseRef(m.verseRef??m.ayahRef??'');const [savedSurah,savedAyah]=savedRef?savedRef.split(':'):['',''];surahSelect.value=savedSurah;refreshAyahOptions(savedAyah);
+ const savedRef=normalizeVerseRef(m.verseRef??m.ayahRef??'');const [savedSurah,savedAyah]=savedRef?savedRef.split(':'):['',''];refreshSurahOptions(m.j,savedSurah);refreshAyahOptions(savedAyah);
  applyNoteSize(m.noteFontSize??24);
  if(m.noteRich?.text===(m.note||'')&&typeof m.noteRich.html==='string')noteEditor.innerHTML=safeNoteMarkup(m.noteRich.html);
  else noteEditor.textContent=m.note||'';
